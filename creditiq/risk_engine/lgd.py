@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+
 from creditiq.config import LGD_MAX, LGD_MIN, RECOVERY_RATE_MAX, RECOVERY_RATE_MIN
 
 
@@ -11,6 +13,8 @@ class LGDValidationError(ValueError):
 
 def validate_recovery_rate(recovery_rate: float) -> float:
     """Validate recovery rate in [0, 1]."""
+    if not np.isfinite(recovery_rate):
+        raise LGDValidationError(f"Recovery rate must be finite; got {recovery_rate!r}")
     if recovery_rate < RECOVERY_RATE_MIN or recovery_rate > RECOVERY_RATE_MAX:
         raise LGDValidationError(
             f"Recovery rate must be in [{RECOVERY_RATE_MIN}, {RECOVERY_RATE_MAX}]; "
@@ -21,6 +25,8 @@ def validate_recovery_rate(recovery_rate: float) -> float:
 
 def validate_lgd(lgd: float) -> float:
     """Validate LGD in [0, 1]."""
+    if not np.isfinite(lgd):
+        raise LGDValidationError(f"LGD must be finite; got {lgd!r}")
     if lgd < LGD_MIN or lgd > LGD_MAX:
         raise LGDValidationError(f"LGD must be in [{LGD_MIN}, {LGD_MAX}]; got {lgd}")
     return float(lgd)
@@ -61,6 +67,8 @@ def calculate_lgd_from_recovery(
         LGD in [0, 1].
     """
     validate_recovery_rate(recovery_rate)
+    if not np.isfinite(recovery_cost):
+        raise LGDValidationError(f"recovery_cost must be finite; got {recovery_cost!r}")
     if recovery_cost < 0:
         raise LGDValidationError(f"recovery_cost must be non-negative; got {recovery_cost}")
 

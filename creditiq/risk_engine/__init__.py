@@ -1,7 +1,8 @@
 """Fundamental credit risk calculations: PD, LGD, EAD, EL, portfolio metrics."""
 
-from creditiq.risk_engine.ead import calculate_ead, validate_ccf
+from creditiq.risk_engine.ead import calculate_ead, validate_ccf, validate_ead
 from creditiq.risk_engine.expected_loss import (
+    ExpectedLossValidationError,
     average_expected_loss,
     expected_loss,
     expected_loss_by_country,

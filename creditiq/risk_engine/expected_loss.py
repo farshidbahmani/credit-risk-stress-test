@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
-from typing import Iterable, Mapping, Sequence
+from typing import Mapping, Sequence
 
-import numpy as np
 import pandas as pd
 
-from creditiq.risk_engine.ead import calculate_ead
+from creditiq.risk_engine.ead import calculate_ead, validate_ead
 from creditiq.risk_engine.lgd import validate_lgd
 from creditiq.risk_engine.pd import validate_pd
 from creditiq.risk_engine.risk_classification import RiskCategory, assign_risk_category
+
+
+class ExpectedLossValidationError(ValueError):
+    """Raised when EL inputs are invalid."""
 
 
 def expected_loss(pd_value: float, lgd: float, ead: float) -> float:
@@ -22,9 +24,8 @@ def expected_loss(pd_value: float, lgd: float, ead: float) -> float:
     """
     pd_v = validate_pd(pd_value)
     lgd_v = validate_lgd(lgd)
-    if ead < 0:
-        raise ValueError(f"EAD must be non-negative; got {ead}")
-    return float(pd_v * lgd_v * ead)
+    ead_v = validate_ead(ead)
+    return float(pd_v * lgd_v * ead_v)
 
 
 def portfolio_expected_loss(
@@ -34,7 +35,9 @@ def portfolio_expected_loss(
 ) -> float:
     """Sum of expected loss across loans."""
     if not (len(pd_values) == len(lgd_values) == len(ead_values)):
-        raise ValueError("pd, lgd, and ead sequences must have equal length")
+        raise ExpectedLossValidationError("pd, lgd, and ead sequences must have equal length")
+    if len(pd_values) == 0:
+        return 0.0
     total = 0.0
     for pd_i, lgd_i, ead_i in zip(pd_values, lgd_values, ead_values):
         total += expected_loss(pd_i, lgd_i, ead_i)
@@ -49,7 +52,7 @@ def average_expected_loss(
     """Mean expected loss per loan."""
     n = len(pd_values)
     if n == 0:
-        raise ValueError("Cannot compute average EL on empty portfolio")
+        raise ExpectedLossValidationError("Cannot compute average EL on empty portfolio")
     return portfolio_expected_loss(pd_values, lgd_values, ead_values) / n
 
 
