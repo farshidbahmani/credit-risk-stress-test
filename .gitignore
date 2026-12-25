@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+creditiq/models/*.joblib
+creditiq/models/*.json
+creditiq/reports/*
+!creditiq/reports/.gitkeep
+*.egg-info/
+dist/
+build/
